@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} — TechStore{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-success text-decoration-none">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'catalog' %}" class="text-success text-decoration-none">Каталог</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'catalog' %}?category={{ product.category.slug }}" class="text-success text-decoration-none">{{ product.category.name }}</a></li>
+        <li class="breadcrumb-item active text-muted-tech">{{ product.name }}</li>
+    </ol>
+</nav>
+
+<div class="tech-card p-4 mb-5">
+    <div class="row g-4 align-items-center">
+        <div class="col-md-5">
+            <div class="rounded-4 overflow-hidden border border-secondary bg-black">
+                <img src="{{ product.get_image }}" alt="{{ product.name }}" class="img-fluid w-100" style="max-height: 380px; object-fit: cover;">
+            </div>
+        </div>
+        <div class="col-md-7">
+            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 mb-2">
+                {{ product.category.name }}
+            </span>
+            <h1 class="fw-bold mb-2">{{ product.name }}</h1>
+            <p class="text-muted-tech fs-5 mb-3">{{ product.short_description }}</p>
+
+            <div class="d-flex align-items-center gap-4 mb-4">
+                <span class="price-tag fs-2">${{ product.price }}</span>
+                <span class="text-muted-tech small">
+                    <i class="bi bi-box-seam text-success"></i> На складе: <strong>{{ product.stock }} шт.</strong>
+                </span>
+            </div>
+
+            <form action="{% url 'cart_add' product.id %}" method="post" class="d-flex flex-wrap gap-3 align-items-center mb-4">
+                {% csrf_token %}
+                <div style="width: 100px;">
+                    <input type="number" name="quantity" value="1" min="1" max="{{ product.stock|default:99 }}" class="form-control dark-input text-center">
+                </div>
+                <button type="submit" class="btn btn-emerald btn-lg px-4">
+                    <i class="bi bi-cart-plus me-1"></i> В корзину
+                </button>
+            </form>
+
+            <hr class="border-secondary">
+            <h5 class="fw-bold mb-2">Описание и характеристики</h5>
+            <p class="text-muted-tech" style="white-space: pre-line;">{{ product.description }}</p>
+
+            {% if user.is_staff %}
+            <div class="d-flex gap-2 mt-4 pt-3 border-top border-secondary">
+                <a href="{% url 'product_update' product.slug %}" class="btn btn-outline-tech btn-sm">
+                    <i class="bi bi-pencil"></i> Редактировать
+                </a>
+                <a href="{% url 'product_delete' product.slug %}" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash"></i> Удалить
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if related_products %}
+<h3 class="fw-bold mb-3">Похожие товары из категории «{{ product.category.name }}»</h3>
+<div class="row g-4">
+    {% for item in related_products %}
+    <div class="col-sm-6 col-lg-3">
+        <div class="tech-card">
+            <a href="{{ item.get_absolute_url }}" class="card-img-wrapper d-block">
+                <img src="{{ item.get_image }}" alt="{{ item.name }}">
+            </a>
+            <div class="p-3 d-flex flex-column flex-grow-1">
+                <h6 class="fw-bold"><a href="{{ item.get_absolute_url }}" class="text-white text-decoration-none">{{ item.name }}</a></h6>
+                <p class="text-muted-tech small flex-grow-1">{{ item.short_description }}</p>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <span class="price-tag">${{ item.price }}</span>
+                    <a href="{{ item.get_absolute_url }}" class="btn btn-outline-tech btn-sm">Подробнее</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

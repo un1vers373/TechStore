@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация — TechStore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="tech-card p-4">
+            <h2 class="fw-bold mb-3">Регистрация в TechStore</h2>
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                    <div class="form-text text-muted-tech small">{{ field.help_text|safe }}</div>
+                    {% endif %}
+                    {% for error in field.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-emerald w-100 py-2">Создать аккаунт</button>
+            </form>
+            <p class="text-muted-tech small text-center mt-3 mb-0">
+                Уже есть аккаунт? <a href="{% url 'login' %}" class="text-success">Войти</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

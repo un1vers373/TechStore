@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Оплата отменена — TechStore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="tech-card p-5 text-center">
+            <i class="bi bi-x-circle-fill text-warning display-1 mb-3"></i>
+            <h1 class="fw-bold mb-2">Оплата отменена</h1>
+            <p class="text-muted-tech fs-5 mb-4">
+                Вы отменили платёж на стороне Stripe. Товары остались в вашей корзине — вы можете повторить попытку в любое время.
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'cart_detail' %}" class="btn btn-emerald px-4">Вернуться в корзину</a>
+                <a href="{% url 'catalog' %}" class="btn btn-outline-tech px-4">В каталог</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

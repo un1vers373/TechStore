@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}TechStore — Главная{% endblock %}
+
+{% block content %}
+<section class="hero-banner mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill mb-3">
+                <i class="bi bi-lightning-charge-fill me-1"></i> Новое поколение железа уже в наличии
+            </span>
+            <h1 class="display-5 fw-bold mb-3">
+                Собери ПК мечты с <span class="text-success">TechStore</span>
+            </h1>
+            <p class="text-muted-tech fs-5 mb-4">
+                Видеокарты, процессоры, оперативная память DDR5, SSD NVMe, блоки питания и охлаждение с быстрой доставкой и безопасной оплатой через Stripe.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{% url 'catalog' %}" class="btn btn-emerald btn-lg px-4">
+                    Перейти в каталог <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+                <a href="{% url 'catalog' %}?category=videokarty" class="btn btn-outline-tech btn-lg px-4">
+                    Смотреть видеокарты
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-5 text-center">
+            <img src="https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=900&q=80"
+                 alt="Игровой ПК TechStore"
+                 class="img-fluid rounded-4 border border-secondary shadow-lg"
+                 style="max-height: 310px; object-fit: cover;">
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Категории комплектующих</h2>
+            <p class="text-muted-tech mb-0 small">Выберите нужный раздел оборудования</p>
+        </div>
+        <a href="{% url 'catalog' %}" class="btn btn-outline-tech btn-sm">Все товары →</a>
+    </div>
+
+    <div class="row g-4">
+        {% for cat in categories %}
+        <div class="col-md-6 col-lg-3">
+            <div class="tech-card p-3">
+                <div class="card-img-wrapper rounded-3 mb-3">
+                    <img src="{{ cat.image_url|default:'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80' }}" alt="{{ cat.name }}">
+                </div>
+                <h5 class="fw-bold text-success mb-1">{{ cat.name }}</h5>
+                <p class="text-muted-tech small flex-grow-1">{{ cat.description }}</p>
+                <div class="category-stats-box mb-3 d-flex justify-content-between">
+                    <span class="text-success fw-bold">{{ cat.products.count }}</span>
+                    <span class="text-muted-tech">позиций в каталоге</span>
+                </div>
+                <a href="{% url 'catalog' %}?category={{ cat.slug }}" class="btn btn-emerald w-100">
+                    Открыть категорию →
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Популярные товары</h2>
+            <p class="text-muted-tech mb-0 small">Выбор покупателей и энтузиастов</p>
+        </div>
+        <a href="{% url 'catalog' %}" class="btn btn-outline-tech btn-sm">Весь каталог →</a>
+    </div>
+
+    <div class="row g-4">
+        {% for product in popular_products %}
+        <div class="col-sm-6 col-lg-3">
+            <div class="tech-card">
+                <a href="{{ product.get_absolute_url }}" class="card-img-wrapper d-block">
+                    <img src="{{ product.get_image }}" alt="{{ product.name }}">
+                </a>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <span class="badge bg-dark border border-secondary text-muted-tech align-self-start mb-2">
+                        {{ product.category.name }}
+                    </span>
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                        <h6 class="fw-bold mb-0">
+                            <a href="{{ product.get_absolute_url }}" class="text-white text-decoration-none">
+                                {{ product.name }}
+                            </a>
+                        </h6>
+                        <span class="price-tag">${{ product.price }}</span>
+                    </div>
+                    <p class="text-muted-tech small flex-grow-1 mb-3">{{ product.short_description }}</p>
+
+                    <div class="d-flex gap-2 mt-auto">
+                        <a href="{{ product.get_absolute_url }}" class="btn btn-outline-tech btn-sm flex-grow-1">
+                            Подробнее
+                        </a>
+                        <form action="{% url 'cart_add' product.id %}" method="post" class="flex-grow-1">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-emerald btn-sm w-100">
+                                <i class="bi bi-cart-plus"></i> В корзину
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-secondary">Товары пока не добавлены. Запустите <code>python manage.py seed_store</code>.</div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
